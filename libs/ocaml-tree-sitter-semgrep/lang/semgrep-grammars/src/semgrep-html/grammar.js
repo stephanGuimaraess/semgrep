@@ -91,8 +91,11 @@ module.exports = grammar(base_grammar, {
 
     semgrep_metavariable: $ => token(/\$[A-Z_][A-Z_0-9]*/),
 
-    // A '>' in the text of an element is literal text (`<p>a > b</p>`).
-    // The upstream rule excludes it along with '<' and '&'.
-    text: _ => /[^<&\s]([^<&]*[^<&\s])?/,
+    // In the text of an element, a '>' is literal text (`<p>a > b</p>`), and
+    // so is an '&' that does not start a character reference
+    // (`<p>salt & pepper</p>`). The upstream rule excludes both. A character
+    // reference is longer than the '&' alone, so it is still read as an
+    // entity.
+    text: _ => token(choice(/[^<&\s]([^<&]*[^<&\s])?/, '&')),
   }
 });
